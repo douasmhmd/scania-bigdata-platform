@@ -1,0 +1,88 @@
+{
+  "uid": "scania-pdm",
+  "title": "SCANIA – Maintenance prédictive",
+  "tags": ["scania", "maintenance-predictive"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Prédictions traitées",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(*) AS predictions FROM predictions" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "blue" } }, "overrides": [] }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Alertes émises",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COALESCE(SUM(prediction), 0) AS alertes FROM predictions" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "red" } }, "overrides": [] }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Camions suivis",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 5 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(DISTINCT vehicle_id) AS camions FROM predictions" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "purple" } }, "overrides": [] }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Délai moyen de bout en bout",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 5 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROUND(AVG(EXTRACT(EPOCH FROM processed_at - produced_at))::numeric, 2)::float8 AS delai FROM predictions" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 2, "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 10 }, { "color": "red", "value": 30 } ] } }, "overrides": [] }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Débit de prédictions et d'alertes (par tranche de 10 s)",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 0, "y": 5, "w": 24, "h": 9 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT date_bin('10 seconds', processed_at, TIMESTAMPTZ '2000-01-01') AS time, COUNT(*) AS predictions, SUM(prediction) AS alertes FROM predictions WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1" }],
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "predictions" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } } ] },
+          { "matcher": { "id": "byName", "options": "alertes" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] }
+        ] }
+    },
+    {
+      "id": 6, "type": "table", "title": "Camions les plus à risque (dernier relevé)",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 0, "y": 14, "w": 12, "h": 10 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT vehicle_id AS camion, time_step, ROUND(probability::numeric, 3)::float8 AS probabilite, CASE WHEN prediction = 1 THEN 'ALERTE' ELSE 'normal' END AS etat, processed_at AS mise_a_jour FROM vehicle_latest ORDER BY probability DESC LIMIT 15" }],
+      "options": { "showHeader": true },
+      "fieldConfig": { "defaults": {},
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "probabilite" }, "properties": [
+            { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+            { "id": "color", "value": { "mode": "thresholds" } },
+            { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.5 }, { "color": "red", "value": 0.75 } ] } }
+          ] }
+        ] }
+    },
+    {
+      "id": 7, "type": "table", "title": "Comparaison des modèles (validation)",
+      "datasource": { "uid": "scania-postgres" },
+      "gridPos": { "x": 12, "y": 14, "w": 12, "h": 10 },
+      "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT modele, \"precision\", rappel, f1, pr_auc FROM ml_comparaison ORDER BY f1 DESC" }],
+      "options": { "showHeader": true },
+      "fieldConfig": { "defaults": { "decimals": 3 }, "overrides": [] }
+    }
+  ]
+}

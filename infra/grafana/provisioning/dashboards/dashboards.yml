@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: scania
+    folder: SCANIA
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards
