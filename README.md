@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/2c2237d1-beb8-4a32-815e-69260cbcfaaa
 
 ## Architecture
 
-![Architecture du livrable 1](docs/architecture/architecture-s1.drawio.png)
+![Architecture du livrable 1](docs/architecture/architecture-deploiement.png)
 
 Source modifiable de l'architecture (Mermaid) : [`docs/architecture/README.md`](docs/architecture/README.md).
 
