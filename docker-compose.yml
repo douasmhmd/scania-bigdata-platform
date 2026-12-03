@@ -57,6 +57,7 @@ services:
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic scania.alerts --partitions 3 --replication-factor 1
         /opt/kafka/bin/kafka-configs.sh --bootstrap-server kafka:29092 --alter --entity-type topics --entity-name scania.readouts --add-config retention.bytes=1073741824,retention.ms=1209600000
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --exclude-internal
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic scania.live --partitions 3 --replication-factor 1
     restart: "no"
 
   # Interface web pour inspecter les topics (captures pour le livrable)
@@ -143,7 +144,7 @@ services:
     hostname: spark-master
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
     ports:
-      - "8080:8080"   # interface web du master
+      - "8090:8080"   # interface web du master
       - "7077:7077"   # soumission des jobs
     environment:
       SPARK_MASTER_HOST: spark-master
@@ -158,7 +159,7 @@ services:
     hostname: spark-worker-1
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
     ports:
-      - "8081:8081"
+      - "8091:8081"
     environment:
       SPARK_WORKER_CORES: 2
       SPARK_WORKER_MEMORY: 2g
@@ -176,7 +177,7 @@ services:
     hostname: spark-worker-2
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
     ports:
-      - "8082:8082"
+      - "8092:8082"
     environment:
       SPARK_WORKER_CORES: 2
       SPARK_WORKER_MEMORY: 2g
@@ -196,6 +197,7 @@ services:
     command: ["tail", "-f", "/dev/null"]   # reste allumé en attente de commandes
     environment:
       HADOOP_CONF_DIR: /opt/hadoop-conf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - ./infra/hadoop:/opt/hadoop-conf:ro
       - ./batch:/opt/app/batch
@@ -222,9 +224,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10      
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Definir GRAFANA_ADMIN_PASSWORD dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
 volumes:
   kafka_data:
   namenode_data:
   datanode1_data:
   datanode2_data:
-  postgres_data:      
+  postgres_data: 
+  grafana_data: 
