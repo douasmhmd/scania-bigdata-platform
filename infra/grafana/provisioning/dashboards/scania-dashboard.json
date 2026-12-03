@@ -16,7 +16,7 @@
       "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
         "rawSql": "SELECT COUNT(*) AS predictions FROM predictions" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
-      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "blue" } }, "overrides": [] }
+      "fieldConfig": { "defaults": { "unit": "none", "color": { "mode": "fixed", "fixedColor": "blue" } }, "overrides": [] }
     },
     {
       "id": 2, "type": "stat", "title": "Alertes émises",
@@ -25,7 +25,7 @@
       "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
         "rawSql": "SELECT COALESCE(SUM(prediction), 0) AS alertes FROM predictions" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
-      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "red" } }, "overrides": [] }
+      "fieldConfig": { "defaults": {"unit": "none", "color": { "mode": "fixed", "fixedColor": "red" } }, "overrides": [] }
     },
     {
       "id": 3, "type": "stat", "title": "Camions suivis",
@@ -34,7 +34,7 @@
       "targets": [{ "refId": "A", "datasource": { "uid": "scania-postgres" }, "editorMode": "code", "format": "table", "rawQuery": true,
         "rawSql": "SELECT COUNT(DISTINCT vehicle_id) AS camions FROM predictions" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" },
-      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "purple" } }, "overrides": [] }
+      "fieldConfig": { "defaults": { "unit": "none", "color": { "mode": "fixed", "fixedColor": "purple" } }, "overrides": [] }
     },
     {
       "id": 4, "type": "stat", "title": "Délai moyen de bout en bout",

@@ -1,0 +1,21 @@
+PS C:\Users\FUTURE Tech\scania-bigdata-platform> docker exec postgres psql -U scania -d scania -c "SELECT COUNT(*) AS predictions, SUM(prediction) AS alertes FROM predictions;"
+ predictions | alertes
+-------------+---------
+       12724 |    2252
+(1 row)
+
+PS C:\Users\FUTURE Tech\scania-bigdata-platform> docker exec postgres psql -U scania -d scania -c "SELECT ROUND(AVG(EXTRACT(EPOCH FROM processed_at - produced_at))::numeric, 2) AS delai_moyen_s FROM predictions;"
+ delai_moyen_s
+---------------
+          3.38
+(1 row)
+
+PS C:\Users\FUTURE Tech\scania-bigdata-platform> docker exec postgres psql -U scania -d scania -c "SELECT * FROM vehicle_latest ORDER BY probability DESC LIMIT 5;"
+ vehicle_id | time_step |    probability     | prediction |         processed_at
+------------+-----------+--------------------+------------+-------------------------------
+        473 |     266.6 | 0.8839046763052639 |          1 | 2026-11-27 08:09:55.681911+00
+       1043 |     289.6 | 0.8815186265714743 |          1 | 2026-11-27 08:10:05.64277+00
+         98 |     361.4 | 0.8732525802446993 |          1 | 2026-11-27 08:10:35.637766+00
+        653 |     336.4 | 0.8706992065314495 |          1 | 2026-11-27 08:10:25.643535+00
+         66 |     374.6 |  0.868231728482501 |          1 | 2026-11-27 08:10:40.821302+00
+(5 rows)
