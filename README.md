@@ -1,6 +1,13 @@
 # SCANIA Component X – Plateforme Big Data distribuée de maintenance prédictive
 
 Pipeline Big Data de bout en bout sur données industrielles réelles : ingestion d'événements avec **Kafka**, stockage distribué **HDFS**, traitements **Spark** (SQL, Structured Streaming, MLlib) et prédiction en temps réel des réparations d'un composant moteur de camions Scania.
+## Démonstration : flux en temps réel
+
+Producteur → Kafka → inférence Spark → PostgreSQL → Grafana (actualisation 5 s).
+
+https://github.com/user-attachments/assets/2c2237d1-beb8-4a32-815e-69260cbcfaaa
+
+
 
 ## Architecture
 
